@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manajemen Masjid – Kas Masjid</title>
+<meta name="claude:search" content="Aplikasi manajemen masjid, menu Kas Masjid. Dashboard saldo awal, penerimaan, pengeluaran, saldo akhir per tahun, dengan input transaksi dan lampiran bukti. Mirip aplikasi pembukuan kas sederhana. Berisi data contoh.">
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--tx:#1b2a24;--mut:#6b7c74;--pri:#0f7b5c;--in:#0f7b5c;--out:#c0392b;--bd:#dde6e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111a16;--card:#1a2620;--tx:#e8f0ec;--mut:#93a69c;--pri:#2fb990;--in:#2fb990;--out:#ef6f61;--bd:#2c3b33}}
+:root[data-theme="dark"]{--bg:#111a16;--card:#1a2620;--tx:#e8f0ec;--mut:#93a69c;--pri:#2fb990;--in:#2fb990;--out:#ef6f61;--bd:#2c3b33}
+*{box-sizing:border-box}[hidden]{display:none!important}#login{max-width:360px;margin:40px auto;padding:0 16px}#login input{width:100%;padding:9px;margin:4px 0 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}#err{color:var(--out);font-size:13px}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--pri);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}header small{opacity:.85;display:block}
+header select{padding:6px 8px;border-radius:8px;border:0}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd)}
+nav span{white-space:nowrap;padding:6px 12px;border-radius:20px;font-size:14px;color:var(--mut);border:1px solid var(--bd)}
+nav .on{background:var(--pri);color:#fff;border-color:var(--pri)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.card small{color:var(--mut)}.card b{display:block;font-size:20px;margin-top:4px}
+.in{color:var(--in)}.out{color:var(--out)}
+.row{display:flex;justify-content:space-between;align-items:center;margin:20px 0 8px;gap:8px;flex-wrap:wrap}
+h2{font-size:16px;margin:0}
+button{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:14px;cursor:pointer}
+button.o{background:var(--out)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+th{color:var(--mut);font-weight:600}td.n{text-align:right}
+dialog{border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);width:min(420px,92vw)}
+dialog label{display:block;font-size:13px;color:var(--mut);margin-top:10px}
+dialog input,dialog select{width:100%;padding:8px;margin-top:3px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+.act{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.act .g{background:transparent;color:var(--mut)}
+.note{font-size:12px;color:var(--mut);margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🕌 Masjid Al-Ikhlas</h1><small id="who">Manajemen Masjid</small></div>
+  <div><label>Periode <select id="yr"></select></label> <button id="lo" hidden onclick="logout()">Keluar</button></div>
+</header>
+<nav><span class="on">Kas Masjid</span><span>Inventaris</span><span>Pengurus</span><span>Pengaturan Role</span></nav>
+<section id="login" class="card" hidden><h2>Masuk</h2><br><label>Email<input id="l_e" type="email"></label><label>Kata sandi<input id="l_p" type="password"></label><p id="err"></p><button onclick="login()">Masuk</button></section>
+<main id="app" hidden>
+  <div class="grid">
+    <div class="card"><small>Saldo Awal</small><b id="sa"></b></div>
+    <div class="card"><small>Total Penerimaan</small><b class="in" id="tp"></b></div>
+    <div class="card"><small>Total Pengeluaran</small><b class="out" id="tk"></b></div>
+    <div class="card"><small>Saldo Akhir</small><b id="sk"></b></div>
+  </div>
+  <div class="row"><h2>Transaksi</h2>
+    <div><button onclick="openF('masuk')">+ Uang Masuk</button> <button class="o" onclick="openF('keluar')">+ Uang Keluar</button></div>
+  </div>
+  <div class="card tw"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Keterangan</th><th>Bukti</th><th style="text-align:right">Jumlah</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <p class="note">Ini halaman contoh dengan data simulasi. Data belum tersimpan permanen; penyimpanan sungguhan memakai Supabase (lihat langkah di chat).</p>
+</main>
+<dialog id="dlg">
+  <h2 id="dt">Uang Masuk</h2>
+  <label>Tanggal<input type="date" id="f_d"></label>
+  <label>Kategori<select id="f_c"></select></label>
+  <label>Keterangan<input id="f_k" placeholder="Contoh: Infak Jumat"></label>
+  <label>Jumlah (Rp)<input type="number" id="f_a" min="0"></label>
+  <label>Bukti (jpg, jpeg, png, pdf)<input type="file" id="f_f" accept=".jpg,.jpeg,.png,.pdf"></label>
+  <div class="act"><button class="g" onclick="dlg.close()">Batal</button><button id="sv" onclick="save()">Simpan</button></div>
+</dialog>
+js
+var SUPABASE_URL="https://cvssngkhbtsntixvdwpk.supabase.co", SUPABASE_KEY="sb_publishable_1Tm0keWl1PbSvQwPsvs5_w_NCrs4k-f";
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// ====== ISI DUA BARIS INI DENGAN DATA SUPABASE ANDA ======
+var SUPABASE_URL="PROJECT_URL_ANDA", SUPABASE_KEY="ANON_KEY_ANDA";
+// =========================================================
+var sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+var CAT={masuk:["Infak Jumat","Donasi","Zakat/Sedekah","Lainnya"],keluar:["Listrik & Air","Kebersihan","Kegiatan","Perawatan","Lainnya"]};
+var $=function(i){return document.getElementById(i)};
+var rp=function(n){return "Rp "+Number(n||0).toLocaleString("id-ID")};
+var sel=$("yr"),dlg=$("dlg"),cur="masuk",thisYear=new Date().getFullYear();
+for(var y=thisYear-4;y<=thisYear+1;y++){var o=document.createElement("option");o.value=y;o.textContent=y;if(y==thisYear)o.selected=true;sel.appendChild(o)}
+async function init(){
+  var r=await sb.auth.getSession();
+  if(r.data.session){showApp(r.data.session.user)}else{$("login").hidden=false}
+}
+async function login(){
+  $("err").textContent="";
+  var r=await sb.auth.signInWithPassword({email:$("l_e").value,password:$("l_p").value});
+  if(r.error){$("err").textContent="Login gagal: "+r.error.message;return}
+  showApp(r.data.user);
+}
+async function logout(){await sb.auth.signOut();location.reload()}
+async function showApp(user){
+  $("login").hidden=true;$("app").hidden=false;$("lo").hidden=false;
+  var p=await sb.from("profiles").select("nama,roles(nama)").eq("id",user.id).single();
+  $("who").textContent=p.data?p.data.nama+" · "+(p.data.roles?p.data.roles.nama:""):user.email;
+  load();
+}
+async function load(){
+  var y=+sel.value;
+  var r=await sb.rpc("rekap_kas",{p_tahun:y});
+  if(r.error){alert("Gagal memuat rekap: "+r.error.message);return}
+  var k=r.data[0]||{};
+  $("sa").textContent=rp(k.saldo_awal);$("tp").textContent=rp(k.penerimaan);
+  $("tk").textContent=rp(k.pengeluaran);$("sk").textContent=rp(k.saldo_akhir);
+  var t=await sb.from("transaksi").select("*").gte("tanggal",y+"-01-01").lte("tanggal",y+"-12-31").order("tanggal",{ascending:false});
+  var tb=$("tb");tb.innerHTML="";
+  if(t.error){alert("Gagal memuat transaksi: "+t.error.message);return}
+  t.data.forEach(function(x){
+    var tr=document.createElement("tr"),m=x.jenis=="masuk";
+    [x.tanggal,m?"Masuk":"Keluar",x.kategori||"-",x.keterangan||"-"].forEach(function(v){var td=document.createElement("td");td.textContent=v;tr.appendChild(td)});
+    var tdb=document.createElement("td");
+    if(x.bukti_path){var bt=document.createElement("button");bt.textContent="📎 Lihat";bt.onclick=function(){bukti(x.bukti_path)};tdb.appendChild(bt)}else{tdb.textContent="-"}
+    tr.appendChild(tdb);
+    var td=document.createElement("td");td.className="n "+(m?"in":"out");td.textContent=(m?"+ ":"− ")+rp(x.jumlah);tr.appendChild(td);tb.appendChild(tr)});
+  if(!t.data.length){tb.innerHTML='<tr><td colspan="6">Belum ada transaksi di tahun ini.</td></tr>'}
+}
+async function bukti(path){
+  var r=await sb.storage.from("bukti").createSignedUrl(path,120);
+  if(r.error){alert("Gagal membuka bukti");return}
+  window.open(r.data.signedUrl,"_blank");
+}
+function openF(t){cur=t;$("dt").textContent=t=="masuk"?"Uang Masuk":"Uang Keluar";
+  var c=$("f_c");c.innerHTML="";CAT[t].forEach(function(n){var o=document.createElement("option");o.textContent=n;c.appendChild(o)});
+  $("f_d").value=new Date().toISOString().slice(0,10);
+  $("f_k").value="";$("f_a").value="";$("f_f").value="";dlg.showModal()}
+async function save(){
+  var d=$("f_d").value,a=+$("f_a").value,f=$("f_f").files[0];
+  if(!d||!a){alert("Tanggal dan jumlah wajib diisi");return}
+  $("sv").disabled=true;
+  var path=null;
+  if(f){
+    path=d.slice(0,4)+"/"+Date.now()+"_"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    var u=await sb.storage.from("bukti").upload(path,f);
+    if(u.error){alert("Upload gagal: "+u.error.message);$("sv").disabled=false;return}
+  }
+  var r=await sb.from("transaksi").insert({tanggal:d,jenis:cur,kategori:$("f_c").value,keterangan:$("f_k").value,jumlah:a,bukti_path:path});
+  $("sv").disabled=false;
+  if(r.error){alert("Gagal menyimpan: "+r.error.message);return}
+  dlg.close();
+  if(d.slice(0,4)!=sel.value&&$("yr").querySelector('option[value="'+d.slice(0,4)+'"]'))sel.value=d.slice(0,4);
+  load();
+}
+sel.onchange=load;init();
+</script>
+</body>
+</html>
