@@ -39,7 +39,7 @@ dialog input,dialog select{width:100%;padding:8px;margin-top:3px;border:1px soli
 </head>
 <body>
 <header>
-  <div><h1>🕌 Masjid Al-Ikhlas</h1><small id="who">Manajemen Masjid</small></div>
+  <div><h1>🕌 Musholla Baitul Izzah</h1><small id="who">Manajemen Masjid</small></div>
   <div><label>Periode <select id="yr"></select></label> <button id="lo" hidden onclick="logout()">Keluar</button></div>
 </header>
 <nav><span class="on">Kas Masjid</span><span>Inventaris</span><span>Pengurus</span><span>Pengaturan Role</span></nav>
@@ -66,12 +66,10 @@ dialog input,dialog select{width:100%;padding:8px;margin-top:3px;border:1px soli
   <label>Bukti (jpg, jpeg, png, pdf)<input type="file" id="f_f" accept=".jpg,.jpeg,.png,.pdf"></label>
   <div class="act"><button class="g" onclick="dlg.close()">Batal</button><button id="sv" onclick="save()">Simpan</button></div>
 </dialog>
-js
-var SUPABASE_URL="https://cvssngkhbtsntixvdwpk.supabase.co", SUPABASE_KEY="sb_publishable_1Tm0keWl1PbSvQwPsvs5_w_NCrs4k-f";
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // ====== ISI DUA BARIS INI DENGAN DATA SUPABASE ANDA ======
-var SUPABASE_URL="PROJECT_URL_ANDA", SUPABASE_KEY="ANON_KEY_ANDA";
+var SUPABASE_URL="https://cvssngkhbtsntixvdwpk.supabase.co", SUPABASE_KEY="sb_publishable_1Tm0keWl1PbSvQwPsvs5_w_NCrs4k-fANON_KEY_ANDA";
 // =========================================================
 var sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 var CAT={masuk:["Infak Jumat","Donasi","Zakat/Sedekah","Lainnya"],keluar:["Listrik & Air","Kebersihan","Kegiatan","Perawatan","Lainnya"]};
