@@ -43,7 +43,7 @@ dialog input,dialog select{width:100%;padding:8px;margin-top:3px;border:1px soli
   <div><label>Periode <select id="yr"></select></label> <button id="lo" hidden onclick="logout()">Keluar</button></div>
 </header>
 <nav><span class="on">Kas Masjid</span><span>Inventaris</span><span>Pengurus</span><span>Pengaturan Role</span></nav>
-<section id="login" class="card" hidden><h2>Masuk</h2><br><label>Email<input id="l_e" type="email"></label><label>Kata sandi<input id="l_p" type="password"></label><p id="err"></p><button onclick="login()">Masuk</button></section>
+<section id="login" class="card"><h2>Masuk</h2><br><label>Email<input id="l_e" type="email"></label><label>Kata sandi<input id="l_p" type="password"></label><p id="err"></p><button onclick="login()">Masuk</button></section>
 <main id="app" hidden>
   <div class="grid">
     <div class="card"><small>Saldo Awal</small><b id="sa"></b></div>
@@ -66,26 +66,30 @@ dialog input,dialog select{width:100%;padding:8px;margin-top:3px;border:1px soli
   <label>Bukti (jpg, jpeg, png, pdf)<input type="file" id="f_f" accept=".jpg,.jpeg,.png,.pdf"></label>
   <div class="act"><button class="g" onclick="dlg.close()">Batal</button><button id="sv" onclick="save()">Simpan</button></div>
 </dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" crossorigin="anonymous"></script>
 <script>
 // ====== ISI DUA BARIS INI DENGAN DATA SUPABASE ANDA ======
-var SUPABASE_URL="PROJECT_Uhttps://cvssngkhbtsntixvdwpk.supabase.co", SUPABASE_KEY="sb_publishable_1Tm0keWl1PbSvQwPsvs5_w_NCrs4k-f";
+var SUPABASE_URL="https://cvssngkhbtsntixvdwpk.supabase.co", SUPABASE_KEY="sb_publishable_1Tm0keWl1PbSvQwPsvs5_w_NCrs4k-fNON_KEY_ANDA";
 // =========================================================
-var sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+var sb=null;
+try{sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){console.error(e)}
 var CAT={masuk:["Infak Jumat","Donasi","Zakat/Sedekah","Lainnya"],keluar:["Listrik & Air","Kebersihan","Kegiatan","Perawatan","Lainnya"]};
 var $=function(i){return document.getElementById(i)};
+window.onerror=function(m,u,l){var e=$("err");if(e)e.textContent="Error: "+m+(u?" ("+u.split("/").pop()+":"+l+")":"")};
 var rp=function(n){return "Rp "+Number(n||0).toLocaleString("id-ID")};
 var sel=$("yr"),dlg=$("dlg"),cur="masuk",thisYear=new Date().getFullYear();
 for(var y=thisYear-4;y<=thisYear+1;y++){var o=document.createElement("option");o.value=y;o.textContent=y;if(y==thisYear)o.selected=true;sel.appendChild(o)}
 async function init(){
-  var r=await sb.auth.getSession();
-  if(r.data.session){showApp(r.data.session.user)}else{$("login").hidden=false}
+  if(!sb){$("err").textContent="Supabase gagal dimuat. Periksa URL dan kunci di index.html, atau muat ulang halaman.";return}
+  try{var r=await sb.auth.getSession();if(r.data.session){showApp(r.data.session.user)}}
+  catch(e){$("err").textContent="Gagal terhubung: "+e.message}
 }
 async function login(){
   $("err").textContent="";
+  if(!sb){$("err").textContent="Supabase belum terhubung. Periksa URL dan kunci.";return}
   var r=await sb.auth.signInWithPassword({email:$("l_e").value,password:$("l_p").value});
   if(r.error){$("err").textContent="Login gagal: "+r.error.message;return}
   showApp(r.data.user);
