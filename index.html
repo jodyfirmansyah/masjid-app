@@ -9,7 +9,7 @@
 :root{--bg:#f4f7f5;--card:#fff;--tx:#1b2a24;--mut:#6b7c74;--pri:#0f7b5c;--in:#0f7b5c;--out:#c0392b;--bd:#dde6e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111a16;--card:#1a2620;--tx:#e8f0ec;--mut:#93a69c;--pri:#2fb990;--in:#2fb990;--out:#ef6f61;--bd:#2c3b33}}
 :root[data-theme="dark"]{--bg:#111a16;--card:#1a2620;--tx:#e8f0ec;--mut:#93a69c;--pri:#2fb990;--in:#2fb990;--out:#ef6f61;--bd:#2c3b33}
-*{box-sizing:border-box}#m_profil label{display:block;font-size:13px;color:var(--mut);margin-top:10px}#m_profil input{width:100%;padding:9px;margin-top:3px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}td button{padding:5px 9px;font-size:13px}button.g2{background:transparent;color:var(--pri);border:1px solid var(--pri)}[hidden]{display:none!important}#login{max-width:360px;margin:40px auto;padding:0 16px}#login input{width:100%;padding:9px;margin:4px 0 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}#err{color:var(--out);font-size:13px}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}dialog input[type=checkbox]{width:auto;margin:0 8px 0 0}.cb{display:flex;align-items:center;color:var(--tx)!important;margin-top:6px!important}#m_profil label{display:block;font-size:13px;color:var(--mut);margin-top:10px}#m_profil input{width:100%;padding:9px;margin-top:3px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}td button{padding:5px 9px;font-size:13px}button.g2{background:transparent;color:var(--pri);border:1px solid var(--pri)}[hidden]{display:none!important}#login{max-width:360px;margin:40px auto;padding:0 16px}#login input{width:100%;padding:9px;margin:4px 0 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}#err{color:var(--out);font-size:13px}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{background:var(--pri);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 header h1{font-size:18px;margin:0}header small{opacity:.85;display:block}
@@ -42,7 +42,7 @@ dialog input,dialog select{width:100%;padding:8px;margin-top:3px;border:1px soli
   <div><h1 id="hn">🕌 Musholla Baitul Izzah</h1><small id="ha"></small><small id="who">Manajemen Musholla</small></div>
   <div><label id="lblyr">Periode <select id="yr"></select></label> <button id="lo" hidden onclick="logout()">Keluar</button></div>
 </header>
-<nav id="nav" hidden><span class="on" data-m="kas" onclick="menu('kas')">Kas Masjid</span><span data-m="pengurus" onclick="menu('pengurus')">Pengurus</span><span data-m="profil" onclick="menu('profil')">Profil</span><span data-m="kategori" onclick="menu('kategori')">Kategori</span></nav>
+<nav id="nav" hidden><span class="on" data-m="kas" onclick="menu('kas')">Kas Masjid</span><span data-m="pengurus" onclick="menu('pengurus')">Pengurus</span><span data-m="profil" onclick="menu('profil')">Profil</span><span data-m="kategori" onclick="menu('kategori')">Kategori</span><span data-m="pengguna" onclick="menu('pengguna')">Pengguna &amp; Role</span></nav>
 <section id="login" class="card"><h2>Masuk</h2><br><label>Email<input id="l_e" type="email"></label><label>Kata sandi<input id="l_p" type="password"></label><p id="err"></p><button onclick="login()">Masuk</button></section>
 <main id="app" hidden>
 <div id="m_kas">
@@ -78,13 +78,20 @@ dialog input,dialog select{width:100%;padding:8px;margin-top:3px;border:1px soli
   <div class="card tw"><table><thead><tr><th>Jenis</th><th>Nama Kategori</th><th></th></tr></thead><tbody id="tbk"></tbody></table></div>
   <p class="note">Mengubah nama dapat sekaligus mengubah transaksi lama. Menghapus kategori hanya menghilangkannya dari pilihan; transaksi lama tetap tersimpan.</p>
 </div>
+<div id="m_pengguna" hidden>
+  <div class="row"><h2>Pengguna</h2></div>
+  <div class="card tw"><table><thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody id="tbu"></tbody></table></div>
+  <p class="note">Akun baru dibuat di Supabase (Authentication, Users, Add user). Setelah dibuat, akun otomatis muncul di sini sebagai Jamaah, lalu atur role dan namanya.</p>
+  <div class="row"><h2>Role dan Hak Akses Menu</h2><button onclick="openR()">+ Tambah Role</button></div>
+  <div class="card tw"><table><thead><tr><th>Role</th><th>Menu yang boleh diakses</th><th></th></tr></thead><tbody id="tbr"></tbody></table></div>
+</div>
 </main>
 <dialog id="dlg">
   <h2 id="dt">Uang Masuk</h2>
   <label>Tanggal<input type="date" id="f_d"></label>
   <label>Kategori<select id="f_c"></select></label>
   <label>Keterangan<input id="f_k" placeholder="Contoh: Infak Jumat"></label>
-  <label>Jumlah (Rp)<input type="number" id="f_a" min="0"></label>
+  <label>Jumlah<input type="number" id="f_a" min="0"></label>
   <label>Bukti (jpg, jpeg, png, pdf)<input type="file" id="f_f" accept=".jpg,.jpeg,.png,.pdf"></label>
   <div class="act"><button class="g" onclick="dlg.close()">Batal</button><button id="sv" onclick="save()">Simpan</button></div>
 </dialog>
@@ -94,6 +101,18 @@ dialog input,dialog select{width:100%;padding:8px;margin-top:3px;border:1px soli
   <label>Telepon<input id="p_t" type="tel"></label>
   <label>Status<select id="p_a"><option value="1">Aktif</option><option value="0">Nonaktif</option></select></label>
   <div class="act"><button class="g" onclick="$('dlgP').close()">Batal</button><button id="svp" onclick="saveP()">Simpan</button></div>
+</dialog>
+<dialog id="dlgU"><h2>Ubah Pengguna</h2>
+  <label>Nama<input id="u_n"></label>
+  <label>Email<input id="u_e" disabled></label>
+  <label>Role<select id="u_r"></select></label>
+  <label>Status<select id="u_a"><option value="1">Aktif</option><option value="0">Nonaktif (tidak bisa mengakses menu)</option></select></label>
+  <div class="act"><button class="g" onclick="$('dlgU').close()">Batal</button><button id="svu" onclick="saveU()">Simpan</button></div>
+</dialog>
+<dialog id="dlgR"><h2 id="dtr">Tambah Role</h2>
+  <label>Nama role<input id="r_n" placeholder="Contoh: Humas"></label>
+  <label>Menu yang boleh diakses</label><div id="r_m"></div>
+  <div class="act"><button class="g" onclick="$('dlgR').close()">Batal</button><button id="svr" onclick="saveR()">Simpan</button></div>
 </dialog>
 <dialog id="dlgK"><h2 id="dtk">Tambah Kategori</h2>
   <label>Jenis<select id="k_j"><option value="masuk">Uang Masuk</option><option value="keluar">Uang Keluar</option></select></label>
@@ -114,7 +133,7 @@ try{sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){console.error(e
 var CAT={masuk:["Infak Jumat","Donasi","Zakat/Sedekah","Lainnya"],keluar:["Listrik & Air","Kebersihan","Kegiatan","Perawatan","Lainnya"]};
 var $=function(i){return document.getElementById(i)};
 window.onerror=function(m,u,l){var e=$("err");if(e)e.textContent="Error: "+m+(u?" ("+u.split("/").pop()+":"+l+")":"")};
-var rp=function(n){return "Rp "+Number(n||0).toLocaleString("id-ID")};
+var rp=function(n){return Number(n||0).toLocaleString("id-ID")};
 var sel=$("yr"),dlg=$("dlg"),cur="masuk",thisYear=new Date().getFullYear();
 for(var y=thisYear-4;y<=thisYear+1;y++){var o=document.createElement("option");o.value=y;o.textContent=y;if(y==thisYear)o.selected=true;sel.appendChild(o)}
 async function init(){
@@ -131,11 +150,11 @@ async function login(){
 }
 async function logout(){await sb.auth.signOut();location.reload()}
 async function showApp(user){
-  $("login").hidden=true;$("app").hidden=false;$("lo").hidden=false;
+  $("login").hidden=true;$("app").hidden=false;$("lo").hidden=false;ME=user.id;
   ambilProfil();loadKat();
-  var p=await sb.from("profiles").select("nama,roles(nama,menu)").eq("id",user.id).single();
+  var p=await sb.from("profiles").select("nama,aktif,roles(nama,menu)").eq("id",user.id).single();
   $("who").textContent=p.data?p.data.nama+" · "+(p.data.roles?p.data.roles.nama:""):user.email;
-  MENU=(p.data&&p.data.roles&&p.data.roles.menu)||[];
+  MENU=(p.data&&p.data.aktif!==false&&p.data.roles&&p.data.roles.menu)||[];
   var first=null;
   document.querySelectorAll("#nav span").forEach(function(e){var ok=MENU.indexOf(e.dataset.m)>=0;e.hidden=!ok;if(ok&&!first)first=e.dataset.m});
   if(!first){$("m_kas").hidden=true;$("lblyr").hidden=true;alert("Akun Anda belum memiliki akses menu. Hubungi Administrator.");return}
@@ -143,10 +162,10 @@ async function showApp(user){
 }
 var MENU=[],PID=null,PDATA=[],JAB=["Ketua Takmir","Wakil Ketua","Sekretaris","Bendahara","Seksi","Anggota"];
 function menu(m){
-  ["kas","pengurus","profil","kategori"].forEach(function(x){$("m_"+x).hidden=x!=m});
+  ["kas","pengurus","profil","kategori","pengguna"].forEach(function(x){$("m_"+x).hidden=x!=m});
   document.querySelectorAll("#nav span").forEach(function(e){e.className=e.dataset.m==m?"on":""});
   $("lblyr").hidden=m!="kas";
-  if(m=="pengurus")loadP();else if(m=="profil")loadProfil();else if(m=="kategori")loadK();else load();
+  if(m=="pengurus")loadP();else if(m=="profil")loadProfil();else if(m=="kategori")loadK();else if(m=="pengguna")loadU();else load();
 }
 async function loadP(){
   var r=await sb.from("pengurus").select("*");
@@ -183,6 +202,73 @@ async function delP(id,nama){
   var r=await sb.from("pengurus").delete().eq("id",id);
   if(r.error){alert("Gagal menghapus: "+r.error.message);return}
   loadP();
+}
+var ME=null,UDATA=[],RDATA=[],UID=null,RID=null;
+var MENUS=[["kas","Kas Masjid"],["pengurus","Pengurus"],["profil","Profil"],["kategori","Kategori"],["pengguna","Pengguna & Role"]];
+function namaMenu(c){var m=MENUS.filter(function(x){return x[0]==c})[0];return m?m[1]:c}
+function sel1(el,list,val){el.innerHTML="";list.forEach(function(r){var o=document.createElement("option");o.value=r.id;o.textContent=r.nama;el.appendChild(o)});el.value=val}
+async function loadU(){
+  var a=await sb.from("roles").select("*").order("id");
+  var b=await sb.from("profiles").select("*").order("nama");
+  if(a.error||b.error){alert("Gagal memuat: "+(a.error||b.error).message);return}
+  RDATA=a.data;UDATA=b.data;
+  var tb=$("tbu");tb.innerHTML="";
+  UDATA.forEach(function(u){
+    var tr=document.createElement("tr"),r=RDATA.filter(function(x){return x.id==u.role_id})[0];
+    [u.nama||"-",u.email||"-",r?r.nama:"-",u.aktif===false?"Nonaktif":"Aktif"].forEach(function(v){var td=document.createElement("td");td.textContent=v;tr.appendChild(td)});
+    var td=document.createElement("td");
+    if(u.id==ME){td.textContent="(Anda)"}else{var e=document.createElement("button");e.className="g2";e.textContent="Ubah";e.onclick=function(){openU(u.id)};td.appendChild(e)}
+    tr.appendChild(td);tb.appendChild(tr)});
+  var tr2=$("tbr");tr2.innerHTML="";
+  RDATA.forEach(function(r){
+    var tr=document.createElement("tr");
+    [r.nama,(r.menu||[]).map(namaMenu).join(", ")||"-"].forEach(function(v){var td=document.createElement("td");td.textContent=v;tr.appendChild(td)});
+    var td=document.createElement("td");
+    if(r.id==1){td.textContent="Tetap"}else{
+      var e=document.createElement("button");e.className="g2";e.textContent="Ubah";e.onclick=function(){openR(r.id)};
+      var h=document.createElement("button");h.className="o";h.textContent="Hapus";h.onclick=function(){delR(r.id,r.nama)};
+      td.appendChild(e);td.appendChild(document.createTextNode(" "));td.appendChild(h)}
+    tr.appendChild(td);tr2.appendChild(tr)});
+}
+function openU(id){
+  UID=id;var u=UDATA.filter(function(x){return x.id==id})[0];if(!u)return;
+  $("u_n").value=u.nama||"";$("u_e").value=u.email||"";sel1($("u_r"),RDATA,u.role_id);$("u_a").value=u.aktif===false?"0":"1";
+  $("dlgU").showModal();
+}
+async function saveU(){
+  var n=$("u_n").value.trim();if(!n){alert("Nama wajib diisi");return}
+  $("svu").disabled=true;
+  var r=await sb.from("profiles").update({nama:n,role_id:+$("u_r").value,aktif:$("u_a").value=="1"}).eq("id",UID).select();
+  $("svu").disabled=false;
+  if(r.error){alert("Gagal menyimpan: "+r.error.message);return}
+  if(!r.data||!r.data.length){alert("Tidak ada yang tersimpan. Periksa SQL hak akses pengguna.");return}
+  $("dlgU").close();loadU();
+}
+function openR(id){
+  RID=id||null;var x=RDATA.filter(function(v){return v.id==id})[0]||{};
+  $("dtr").textContent=RID?"Ubah Role":"Tambah Role";$("r_n").value=x.nama||"";
+  var box=$("r_m");box.innerHTML="";
+  MENUS.forEach(function(m){
+    var l=document.createElement("label");l.className="cb";
+    var c=document.createElement("input");c.type="checkbox";c.value=m[0];c.checked=(x.menu||[]).indexOf(m[0])>=0;
+    l.appendChild(c);l.appendChild(document.createTextNode(m[1]));box.appendChild(l)});
+  $("dlgR").showModal();
+}
+async function saveR(){
+  var n=$("r_n").value.trim();if(!n){alert("Nama role wajib diisi");return}
+  var menu=[].slice.call($("r_m").querySelectorAll("input:checked")).map(function(c){return c.value});
+  $("svr").disabled=true;
+  var r=RID?await sb.from("roles").update({nama:n,menu:menu}).eq("id",RID).select():await sb.from("roles").insert({nama:n,menu:menu}).select();
+  $("svr").disabled=false;
+  if(r.error){alert(r.error.code=="23505"?"Nama role itu sudah ada.":"Gagal menyimpan: "+r.error.message);return}
+  if(!r.data||!r.data.length){alert("Tidak ada yang tersimpan. Periksa SQL hak akses role.");return}
+  $("dlgR").close();loadU();
+}
+async function delR(id,nama){
+  if(!confirm("Hapus role "+nama+"?"))return;
+  var r=await sb.from("roles").delete().eq("id",id);
+  if(r.error){alert(r.error.code=="23503"?"Role masih dipakai pengguna. Pindahkan penggunanya ke role lain dulu.":"Gagal menghapus: "+r.error.message);return}
+  loadU();
 }
 var KID=null,KDATA=[],KOLD=null;
 async function loadKat(){
@@ -318,8 +404,8 @@ function unduhExcel(){
 }
 async function unduhPDF(){
   if(!LAP){return}
-  var nb=await ambilNama("Bendahara",NAMA_BENDAHARA),nk=await ambilNama("Ketua Takmir",NAMA_KETUA);
-  var k=LAP.k,f=function(n){n=Number(n||0);return (n<0?"-":"")+"Rp "+Math.abs(n).toLocaleString("id-ID")};
+  var nb=await ambilNama("Bendahara",NAMA_BENDAHARA),ns=await ambilNama("Sekretaris","NAMA SEKRETARIS"),nk=await ambilNama("Ketua Takmir",NAMA_KETUA);
+  var k=LAP.k,f=function(n){n=Number(n||0);return (n<0?"-":"")+Math.abs(n).toLocaleString("id-ID")};
   var d=new window.jspdf.jsPDF({orientation:"landscape"});
   d.setFontSize(14);d.text("LAPORAN KAS "+PROFIL.nama.toUpperCase(),14,14);
   var yy=20;d.setFontSize(9);if(PROFIL.alamat){d.text(PROFIL.alamat,14,yy);yy+=6}
@@ -339,9 +425,11 @@ async function unduhPDF(){
   d.setFontSize(10);
   d.text((PROFIL.kota||KOTA)+", "+tglHariIni("-"),14,y);
   d.text("Dilaporkan oleh,",14,y+8);
-  d.text("Diketahui oleh,",110,y+8);
+  d.text("Diperiksa oleh,",110,y+8);
+  d.text("Disetujui oleh,",206,y+8);
   d.text(nb,14,y+32);d.text("Bendahara",14,y+37);
-  d.text(nk,110,y+32);d.text("Ketua Takmir",110,y+37);
+  d.text(ns,110,y+32);d.text("Sekretaris",110,y+37);
+  d.text(nk,206,y+32);d.text("Ketua Takmir",206,y+37);
   d.save(namaFile("pdf"));
 }
 sel.onchange=load;init();
