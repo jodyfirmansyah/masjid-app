@@ -42,7 +42,7 @@ dialog input,dialog select{width:100%;padding:8px;margin-top:3px;border:1px soli
   <div><h1 id="hn">🕌 Musholla Baitul Izzah</h1><small id="ha"></small><small id="who">Manajemen Musholla</small></div>
   <div><label id="lblyr">Periode <select id="yr"></select></label> <button id="lo" hidden onclick="logout()">Keluar</button></div>
 </header>
-<nav id="nav" hidden><span class="on" data-m="kas" onclick="menu('kas')">Kas Masjid</span><span data-m="pengurus" onclick="menu('pengurus')">Pengurus</span><span data-m="profil" onclick="menu('profil')">Profil</span></nav>
+<nav id="nav" hidden><span class="on" data-m="kas" onclick="menu('kas')">Kas Masjid</span><span data-m="pengurus" onclick="menu('pengurus')">Pengurus</span><span data-m="profil" onclick="menu('profil')">Profil</span><span data-m="kategori" onclick="menu('kategori')">Kategori</span></nav>
 <section id="login" class="card"><h2>Masuk</h2><br><label>Email<input id="l_e" type="email"></label><label>Kata sandi<input id="l_p" type="password"></label><p id="err"></p><button onclick="login()">Masuk</button></section>
 <main id="app" hidden>
 <div id="m_kas">
@@ -73,6 +73,11 @@ dialog input,dialog select{width:100%;padding:8px;margin-top:3px;border:1px soli
   </div>
   <p class="note">Nama dan alamat tampil di bagian atas aplikasi dan di judul laporan PDF dan Excel.</p>
 </div>
+<div id="m_kategori" hidden>
+  <div class="row"><h2>Kategori Uang Masuk dan Uang Keluar</h2><button onclick="openK()">+ Tambah Kategori</button></div>
+  <div class="card tw"><table><thead><tr><th>Jenis</th><th>Nama Kategori</th><th></th></tr></thead><tbody id="tbk"></tbody></table></div>
+  <p class="note">Mengubah nama dapat sekaligus mengubah transaksi lama. Menghapus kategori hanya menghilangkannya dari pilihan; transaksi lama tetap tersimpan.</p>
+</div>
 </main>
 <dialog id="dlg">
   <h2 id="dt">Uang Masuk</h2>
@@ -89,6 +94,11 @@ dialog input,dialog select{width:100%;padding:8px;margin-top:3px;border:1px soli
   <label>Telepon<input id="p_t" type="tel"></label>
   <label>Status<select id="p_a"><option value="1">Aktif</option><option value="0">Nonaktif</option></select></label>
   <div class="act"><button class="g" onclick="$('dlgP').close()">Batal</button><button id="svp" onclick="saveP()">Simpan</button></div>
+</dialog>
+<dialog id="dlgK"><h2 id="dtk">Tambah Kategori</h2>
+  <label>Jenis<select id="k_j"><option value="masuk">Uang Masuk</option><option value="keluar">Uang Keluar</option></select></label>
+  <label>Nama kategori<input id="k_n"></label>
+  <div class="act"><button class="g" onclick="$('dlgK').close()">Batal</button><button id="svk" onclick="saveK()">Simpan</button></div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" crossorigin="anonymous"></script>
@@ -122,7 +132,7 @@ async function login(){
 async function logout(){await sb.auth.signOut();location.reload()}
 async function showApp(user){
   $("login").hidden=true;$("app").hidden=false;$("lo").hidden=false;
-  ambilProfil();
+  ambilProfil();loadKat();
   var p=await sb.from("profiles").select("nama,roles(nama,menu)").eq("id",user.id).single();
   $("who").textContent=p.data?p.data.nama+" · "+(p.data.roles?p.data.roles.nama:""):user.email;
   MENU=(p.data&&p.data.roles&&p.data.roles.menu)||[];
@@ -133,10 +143,10 @@ async function showApp(user){
 }
 var MENU=[],PID=null,PDATA=[],JAB=["Ketua Takmir","Wakil Ketua","Sekretaris","Bendahara","Seksi","Anggota"];
 function menu(m){
-  ["kas","pengurus","profil"].forEach(function(x){$("m_"+x).hidden=x!=m});
+  ["kas","pengurus","profil","kategori"].forEach(function(x){$("m_"+x).hidden=x!=m});
   document.querySelectorAll("#nav span").forEach(function(e){e.className=e.dataset.m==m?"on":""});
   $("lblyr").hidden=m!="kas";
-  if(m=="pengurus")loadP();else if(m=="profil")loadProfil();else load();
+  if(m=="pengurus")loadP();else if(m=="profil")loadProfil();else if(m=="kategori")loadK();else load();
 }
 async function loadP(){
   var r=await sb.from("pengurus").select("*");
@@ -173,6 +183,53 @@ async function delP(id,nama){
   var r=await sb.from("pengurus").delete().eq("id",id);
   if(r.error){alert("Gagal menghapus: "+r.error.message);return}
   loadP();
+}
+var KID=null,KDATA=[],KOLD=null;
+async function loadKat(){
+  var r=await sb.from("kategori_kas").select("*");
+  if(r.error||!r.data)return;
+  KDATA=r.data;
+  ["masuk","keluar"].forEach(function(j){
+    var l=KDATA.filter(function(x){return x.jenis==j}).map(function(x){return x.nama}).sort(function(a,b){return a.localeCompare(b)});
+    CAT[j]=l.length?l:["Lainnya"];
+  });
+}
+async function loadK(){
+  await loadKat();
+  var tb=$("tbk");tb.innerHTML="";
+  KDATA.slice().sort(function(a,b){return a.jenis==b.jenis?a.nama.localeCompare(b.nama):(a.jenis=="masuk"?-1:1)}).forEach(function(x){
+    var tr=document.createElement("tr");
+    [x.jenis=="masuk"?"Uang Masuk":"Uang Keluar",x.nama].forEach(function(v){var td=document.createElement("td");td.textContent=v;tr.appendChild(td)});
+    var td=document.createElement("td");
+    var e=document.createElement("button");e.className="g2";e.textContent="Ubah";e.onclick=function(){openK(x.id)};
+    var h=document.createElement("button");h.className="o";h.textContent="Hapus";h.onclick=function(){delK(x.id,x.nama)};
+    td.appendChild(e);td.appendChild(document.createTextNode(" "));td.appendChild(h);tr.appendChild(td);tb.appendChild(tr)});
+  if(!KDATA.length){tb.innerHTML='<tr><td colspan="3">Belum ada kategori.</td></tr>'}
+}
+function openK(id){
+  KID=id||null;var x=KDATA.filter(function(v){return v.id==id})[0]||{};
+  $("dtk").textContent=KID?"Ubah Kategori":"Tambah Kategori";
+  $("k_j").value=x.jenis||"masuk";$("k_j").disabled=!!KID;$("k_n").value=x.nama||"";KOLD=x.nama||null;
+  $("dlgK").showModal();
+}
+async function saveK(){
+  var n=$("k_n").value.trim();if(!n){alert("Nama kategori wajib diisi");return}
+  var j=$("k_j").value;$("svk").disabled=true;var r;
+  if(KID){r=await sb.from("kategori_kas").update({nama:n}).eq("id",KID)}
+  else{r=await sb.from("kategori_kas").insert({jenis:j,nama:n})}
+  $("svk").disabled=false;
+  if(r.error){alert(r.error.code=="23505"?"Kategori itu sudah ada.":"Gagal menyimpan: "+r.error.message);return}
+  if(KID&&KOLD&&KOLD!=n&&confirm("Ubah juga nama kategori ini pada transaksi yang sudah ada?")){
+    var u=await sb.from("transaksi").update({kategori:n}).eq("jenis",j).eq("kategori",KOLD);
+    if(u.error)alert("Kategori berubah, tetapi transaksi lama gagal diperbarui: "+u.error.message);
+  }
+  $("dlgK").close();loadK();
+}
+async function delK(id,nama){
+  if(!confirm("Hapus kategori "+nama+"? Transaksi lama tetap tersimpan."))return;
+  var r=await sb.from("kategori_kas").delete().eq("id",id);
+  if(r.error){alert("Gagal menghapus: "+r.error.message);return}
+  loadK();
 }
 var PROFIL={nama:"Musholla Baitul Izzah",alamat:"",kota:KOTA};
 async function ambilProfil(){
