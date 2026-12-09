@@ -247,7 +247,7 @@ function urut(){return LAP.rows.slice().reverse()}
 function unduhExcel(){
   if(!LAP){return}
   var k=LAP.k,s=Number(k.saldo_awal);
-  var aoa=[["LAPORAN KAS "+PROFIL.nama.toUpperCase()],[PROFIL.alamat||""],["Periode Tahun",LAP.tahun],[],
+  var aoa=[["LAPORAN KAS "+PROFIL.nama.toUpperCase()],[PROFIL.alamat||""],["Periode Tahun",String(LAP.tahun)],[],
     ["Saldo Awal",s],["Total Penerimaan",Number(k.penerimaan)],["Total Pengeluaran",Number(k.pengeluaran)],["Saldo Akhir",Number(k.saldo_akhir)],[],
     ["Tanggal","Jenis","Kategori","Keterangan","Masuk","Keluar","Saldo"]];
   urut().forEach(function(x){var m=x.jenis=="masuk",j=Number(x.jumlah);s+=m?j:-j;
@@ -255,13 +255,14 @@ function unduhExcel(){
   aoa.push([]);aoa.push(["","","","TOTAL",Number(k.penerimaan),Number(k.pengeluaran),Number(k.saldo_akhir)]);
   var ws=XLSX.utils.aoa_to_sheet(aoa);
   ws["!cols"]=[{wch:12},{wch:9},{wch:18},{wch:34},{wch:16},{wch:16},{wch:16}];
+  Object.keys(ws).forEach(function(a){if(a[0]!="!"&&ws[a].t=="n")ws[a].z="#,##0"});
   var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Kas "+LAP.tahun);
   XLSX.writeFile(wb,namaFile("xlsx"));
 }
 async function unduhPDF(){
   if(!LAP){return}
   var nb=await ambilNama("Bendahara",NAMA_BENDAHARA),nk=await ambilNama("Ketua Takmir",NAMA_KETUA);
-  var k=LAP.k,f=function(n){return "Rp "+Number(n||0).toLocaleString("id-ID")};
+  var k=LAP.k,f=function(n){n=Number(n||0);return (n<0?"-":"")+"Rp "+Math.abs(n).toLocaleString("id-ID")};
   var d=new window.jspdf.jsPDF({orientation:"landscape"});
   d.setFontSize(14);d.text("LAPORAN KAS "+PROFIL.nama.toUpperCase(),14,14);
   var yy=20;d.setFontSize(9);if(PROFIL.alamat){d.text(PROFIL.alamat,14,yy);yy+=6}
@@ -274,7 +275,8 @@ async function unduhPDF(){
   d.autoTable({startY:d.lastAutoTable.finalY+6,head:[["Tanggal","Jenis","Kategori","Keterangan","Masuk","Keluar","Saldo"]],body:rows,
     foot:[["","","","TOTAL",f(k.penerimaan),f(k.pengeluaran),f(k.saldo_akhir)]],
     headStyles:{fillColor:[15,123,92]},footStyles:{fillColor:[230,240,236],textColor:20},styles:{fontSize:9},
-    columnStyles:{4:{halign:"right"},5:{halign:"right"},6:{halign:"right"}}});
+    columnStyles:{0:{cellWidth:24},1:{cellWidth:18},4:{cellWidth:34},5:{cellWidth:34},6:{cellWidth:34}},
+    didParseCell:function(h){if(h.column.index>=4){h.cell.styles.halign="right"}if(h.section=="foot"&&h.column.index==3){h.cell.styles.halign="right"}}});
   var y=d.lastAutoTable.finalY+14,H=d.internal.pageSize.getHeight();
   if(y+48>H){d.addPage();y=20}
   d.setFontSize(10);
