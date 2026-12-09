@@ -9,7 +9,7 @@
 :root{--bg:#f4f7f5;--card:#fff;--tx:#1b2a24;--mut:#6b7c74;--pri:#0f7b5c;--in:#0f7b5c;--out:#c0392b;--bd:#dde6e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111a16;--card:#1a2620;--tx:#e8f0ec;--mut:#93a69c;--pri:#2fb990;--in:#2fb990;--out:#ef6f61;--bd:#2c3b33}}
 :root[data-theme="dark"]{--bg:#111a16;--card:#1a2620;--tx:#e8f0ec;--mut:#93a69c;--pri:#2fb990;--in:#2fb990;--out:#ef6f61;--bd:#2c3b33}
-*{box-sizing:border-box}button.g2{background:transparent;color:var(--pri);border:1px solid var(--pri)}[hidden]{display:none!important}#login{max-width:360px;margin:40px auto;padding:0 16px}#login input{width:100%;padding:9px;margin:4px 0 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}#err{color:var(--out);font-size:13px}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}td button{padding:5px 9px;font-size:13px}button.g2{background:transparent;color:var(--pri);border:1px solid var(--pri)}[hidden]{display:none!important}#login{max-width:360px;margin:40px auto;padding:0 16px}#login input{width:100%;padding:9px;margin:4px 0 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}#err{color:var(--out);font-size:13px}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{background:var(--pri);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 header h1{font-size:18px;margin:0}header small{opacity:.85;display:block}
@@ -40,11 +40,12 @@ dialog input,dialog select{width:100%;padding:8px;margin-top:3px;border:1px soli
 <body>
 <header>
   <div><h1>🕌 Masjid Al-Ikhlas</h1><small id="who">Manajemen Masjid</small></div>
-  <div><label>Periode <select id="yr"></select></label> <button id="lo" hidden onclick="logout()">Keluar</button></div>
+  <div><label id="lblyr">Periode <select id="yr"></select></label> <button id="lo" hidden onclick="logout()">Keluar</button></div>
 </header>
-<nav><span class="on">Kas Masjid</span><span>Inventaris</span><span>Pengurus</span><span>Pengaturan Role</span></nav>
+<nav id="nav" hidden><span class="on" data-m="kas" onclick="menu('kas')">Kas Masjid</span><span data-m="pengurus" onclick="menu('pengurus')">Pengurus</span></nav>
 <section id="login" class="card"><h2>Masuk</h2><br><label>Email<input id="l_e" type="email"></label><label>Kata sandi<input id="l_p" type="password"></label><p id="err"></p><button onclick="login()">Masuk</button></section>
 <main id="app" hidden>
+<div id="m_kas">
   <div class="grid">
     <div class="card"><small>Saldo Awal</small><b id="sa"></b></div>
     <div class="card"><small>Total Penerimaan</small><b class="in" id="tp"></b></div>
@@ -56,6 +57,12 @@ dialog input,dialog select{width:100%;padding:8px;margin-top:3px;border:1px soli
   </div>
   <div class="card tw"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Keterangan</th><th>Bukti</th><th style="text-align:right">Jumlah</th></tr></thead><tbody id="tb"></tbody></table></div>
   <p class="note">Ini halaman contoh dengan data simulasi. Data belum tersimpan permanen; penyimpanan sungguhan memakai Supabase (lihat langkah di chat).</p>
+</div>
+<div id="m_pengurus" hidden>
+  <div class="row"><h2>Data Pengurus</h2><button onclick="openP()">+ Tambah Pengurus</button></div>
+  <div class="card tw"><table><thead><tr><th>Nama</th><th>Jabatan</th><th>Telepon</th><th>Status</th><th></th></tr></thead><tbody id="tbp"></tbody></table></div>
+  <p class="note">Pengurus berstatus Aktif dengan jabatan Ketua Takmir dan Bendahara otomatis dipakai pada tanda tangan laporan PDF.</p>
+</div>
 </main>
 <dialog id="dlg">
   <h2 id="dt">Uang Masuk</h2>
@@ -66,6 +73,13 @@ dialog input,dialog select{width:100%;padding:8px;margin-top:3px;border:1px soli
   <label>Bukti (jpg, jpeg, png, pdf)<input type="file" id="f_f" accept=".jpg,.jpeg,.png,.pdf"></label>
   <div class="act"><button class="g" onclick="dlg.close()">Batal</button><button id="sv" onclick="save()">Simpan</button></div>
 </dialog>
+<dialog id="dlgP"><h2 id="dtp">Tambah Pengurus</h2>
+  <label>Nama<input id="p_n"></label>
+  <label>Jabatan<select id="p_j"></select></label>
+  <label>Telepon<input id="p_t" type="tel"></label>
+  <label>Status<select id="p_a"><option value="1">Aktif</option><option value="0">Nonaktif</option></select></label>
+  <div class="act"><button class="g" onclick="$('dlgP').close()">Batal</button><button id="svp" onclick="saveP()">Simpan</button></div>
+</dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
@@ -73,6 +87,9 @@ dialog input,dialog select{width:100%;padding:8px;margin-top:3px;border:1px soli
 <script>
 // ====== ISI DUA BARIS INI DENGAN DATA SUPABASE ANDA ======
 var SUPABASE_URL="https://cvssngkhbtsntixvdwpk.supabase.co", SUPABASE_KEY="sb_publishable_1Tm0keWl1PbSvQwPsvs5_w_NCrs4k-f";
+// =========================================================
+// ====== PENGATURAN LAPORAN (ganti sesuai kebutuhan) ======
+var KOTA="Salatiga", NAMA_BENDAHARA="NAMA BENDAHARA", NAMA_KETUA="NAMA KETUA TAKMIR", NAMA_TEMPAT="MUSHOLLA BI";
 // =========================================================
 var sb=null;
 try{sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){console.error(e)}
@@ -97,9 +114,61 @@ async function login(){
 async function logout(){await sb.auth.signOut();location.reload()}
 async function showApp(user){
   $("login").hidden=true;$("app").hidden=false;$("lo").hidden=false;
-  var p=await sb.from("profiles").select("nama,roles(nama)").eq("id",user.id).single();
+  var p=await sb.from("profiles").select("nama,roles(nama,menu)").eq("id",user.id).single();
   $("who").textContent=p.data?p.data.nama+" · "+(p.data.roles?p.data.roles.nama:""):user.email;
-  load();
+  MENU=(p.data&&p.data.roles&&p.data.roles.menu)||[];
+  var first=null;
+  document.querySelectorAll("#nav span").forEach(function(e){var ok=MENU.indexOf(e.dataset.m)>=0;e.hidden=!ok;if(ok&&!first)first=e.dataset.m});
+  if(!first){$("m_kas").hidden=true;$("lblyr").hidden=true;alert("Akun Anda belum memiliki akses menu. Hubungi Administrator.");return}
+  $("nav").hidden=false;menu(first);
+}
+var MENU=[],PID=null,PDATA=[],JAB=["Ketua Takmir","Wakil Ketua","Sekretaris","Bendahara","Seksi","Anggota"];
+function menu(m){
+  ["kas","pengurus"].forEach(function(x){$("m_"+x).hidden=x!=m});
+  document.querySelectorAll("#nav span").forEach(function(e){e.className=e.dataset.m==m?"on":""});
+  $("lblyr").hidden=m!="kas";
+  if(m=="pengurus")loadP();else load();
+}
+async function loadP(){
+  var r=await sb.from("pengurus").select("*");
+  var tb=$("tbp");tb.innerHTML="";
+  if(r.error){alert("Gagal memuat pengurus: "+r.error.message);return}
+  PDATA=r.data.sort(function(a,b){return JAB.indexOf(a.jabatan)-JAB.indexOf(b.jabatan)||a.nama.localeCompare(b.nama)});
+  PDATA.forEach(function(x){
+    var tr=document.createElement("tr");
+    [x.nama,x.jabatan,x.telepon||"-",x.aktif?"Aktif":"Nonaktif"].forEach(function(v){var td=document.createElement("td");td.textContent=v;tr.appendChild(td)});
+    var td=document.createElement("td");
+    var e=document.createElement("button");e.className="g2";e.textContent="Ubah";e.onclick=function(){openP(x.id)};
+    var h=document.createElement("button");h.className="o";h.textContent="Hapus";h.onclick=function(){delP(x.id,x.nama)};
+    td.appendChild(e);td.appendChild(document.createTextNode(" "));td.appendChild(h);tr.appendChild(td);tb.appendChild(tr)});
+  if(!PDATA.length){tb.innerHTML='<tr><td colspan="5">Belum ada data pengurus.</td></tr>'}
+}
+function openP(id){
+  PID=id||null;var x=PDATA.filter(function(v){return v.id==id})[0]||{};
+  $("dtp").textContent=PID?"Ubah Pengurus":"Tambah Pengurus";
+  var j=$("p_j");j.innerHTML="";JAB.forEach(function(n){var o=document.createElement("option");o.textContent=n;j.appendChild(o)});
+  $("p_n").value=x.nama||"";j.value=x.jabatan||JAB[0];$("p_t").value=x.telepon||"";$("p_a").value=PID&&!x.aktif?"0":"1";
+  $("dlgP").showModal();
+}
+async function saveP(){
+  var n=$("p_n").value.trim();if(!n){alert("Nama wajib diisi");return}
+  var row={nama:n,jabatan:$("p_j").value,telepon:$("p_t").value.trim()||null,aktif:$("p_a").value=="1"};
+  $("svp").disabled=true;
+  var r=PID?await sb.from("pengurus").update(row).eq("id",PID):await sb.from("pengurus").insert(row);
+  $("svp").disabled=false;
+  if(r.error){alert("Gagal menyimpan: "+r.error.message);return}
+  $("dlgP").close();loadP();
+}
+async function delP(id,nama){
+  if(!confirm("Hapus pengurus "+nama+"?"))return;
+  var r=await sb.from("pengurus").delete().eq("id",id);
+  if(r.error){alert("Gagal menghapus: "+r.error.message);return}
+  loadP();
+}
+async function ambilNama(jab,cadangan){
+  try{var r=await sb.from("pengurus").select("nama").eq("jabatan",jab).eq("aktif",true).order("id",{ascending:false}).limit(1);
+    if(r.data&&r.data[0])return r.data[0].nama}catch(e){}
+  return cadangan;
 }
 async function load(){
   var y=+sel.value;
@@ -148,12 +217,13 @@ async function save(){
   load();
 }
 var LAP=null;
-function namaFile(ext){return "Laporan_Kas_"+LAP.tahun+"."+ext}
+function tglHariIni(sep){var t=new Date(),p=function(n){return String(n).padStart(2,"0")};return p(t.getDate())+sep+p(t.getMonth()+1)+sep+t.getFullYear()}
+function namaFile(ext){return tglHariIni("")+"-lap-kas-musholla-bi."+ext}
 function urut(){return LAP.rows.slice().reverse()}
 function unduhExcel(){
   if(!LAP){return}
   var k=LAP.k,s=Number(k.saldo_awal);
-  var aoa=[["LAPORAN KAS MASJID"],["Periode Tahun",LAP.tahun],[],
+  var aoa=[["LAPORAN KAS "+NAMA_TEMPAT],["Periode Tahun",LAP.tahun],[],
     ["Saldo Awal",s],["Total Penerimaan",Number(k.penerimaan)],["Total Pengeluaran",Number(k.pengeluaran)],["Saldo Akhir",Number(k.saldo_akhir)],[],
     ["Tanggal","Jenis","Kategori","Keterangan","Masuk","Keluar","Saldo"]];
   urut().forEach(function(x){var m=x.jenis=="masuk",j=Number(x.jumlah);s+=m?j:-j;
@@ -164,11 +234,12 @@ function unduhExcel(){
   var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Kas "+LAP.tahun);
   XLSX.writeFile(wb,namaFile("xlsx"));
 }
-function unduhPDF(){
+async function unduhPDF(){
   if(!LAP){return}
+  var nb=await ambilNama("Bendahara",NAMA_BENDAHARA),nk=await ambilNama("Ketua Takmir",NAMA_KETUA);
   var k=LAP.k,f=function(n){return "Rp "+Number(n||0).toLocaleString("id-ID")};
   var d=new window.jspdf.jsPDF({orientation:"landscape"});
-  d.setFontSize(14);d.text("LAPORAN KAS MASJID AL-IKHLAS",14,14);
+  d.setFontSize(14);d.text("LAPORAN KAS "+NAMA_TEMPAT,14,14);
   d.setFontSize(10);d.text("Periode Tahun "+LAP.tahun,14,20);
   d.autoTable({startY:25,theme:"plain",styles:{fontSize:10,cellPadding:1},tableWidth:90,
     body:[["Saldo Awal",f(k.saldo_awal)],["Total Penerimaan",f(k.penerimaan)],["Total Pengeluaran",f(k.pengeluaran)],["Saldo Akhir",f(k.saldo_akhir)]],
@@ -179,6 +250,14 @@ function unduhPDF(){
     foot:[["","","","TOTAL",f(k.penerimaan),f(k.pengeluaran),f(k.saldo_akhir)]],
     headStyles:{fillColor:[15,123,92]},footStyles:{fillColor:[230,240,236],textColor:20},styles:{fontSize:9},
     columnStyles:{4:{halign:"right"},5:{halign:"right"},6:{halign:"right"}}});
+  var y=d.lastAutoTable.finalY+14,H=d.internal.pageSize.getHeight();
+  if(y+48>H){d.addPage();y=20}
+  d.setFontSize(10);
+  d.text(KOTA+", "+tglHariIni("-"),14,y);
+  d.text("Dilaporkan oleh,",14,y+8);
+  d.text("Diketahui oleh,",110,y+8);
+  d.text(nb,14,y+32);d.text("Bendahara",14,y+37);
+  d.text(nk,110,y+32);d.text("Ketua Takmir",110,y+37);
   d.save(namaFile("pdf"));
 }
 sel.onchange=load;init();
