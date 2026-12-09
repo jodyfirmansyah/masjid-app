@@ -400,6 +400,15 @@ function unduhExcel(){
   ws["!cols"]=[{wch:12},{wch:9},{wch:18},{wch:34},{wch:16},{wch:16},{wch:16}];
   Object.keys(ws).forEach(function(a){if(a[0]!="!"&&ws[a].t=="n")ws[a].z="#,##0"});
   var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Kas "+LAP.tahun);
+  var BLN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"],mm=[];
+  for(var q=0;q<12;q++)mm.push({m:0,k:0});
+  LAP.rows.forEach(function(x){var b=+x.tanggal.slice(5,7)-1,j=Number(x.jumlah);if(x.jenis=="masuk")mm[b].m+=j;else mm[b].k+=j});
+  var a2=[["LAPORAN KAS "+PROFIL.nama.toUpperCase()],["Rekapitulasi Per Bulan"],["Tahun "+LAP.tahun],[],["","Masuk","Keluar","Saldo"],["Saldo Awal","","",Number(k.saldo_awal)]];
+  mm.forEach(function(v,b){a2.push([BLN[b],v.m||"",v.k||"",""])});
+  a2.push([]);a2.push(["Total",Number(k.penerimaan),Number(k.pengeluaran),Number(k.saldo_akhir)]);
+  var w2=XLSX.utils.aoa_to_sheet(a2);w2["!cols"]=[{wch:16},{wch:16},{wch:16},{wch:16}];
+  Object.keys(w2).forEach(function(c){if(c[0]!="!"&&w2[c].t=="n")w2[c].z="#,##0"});
+  XLSX.utils.book_append_sheet(wb,w2,"Rekap Bulanan");
   XLSX.writeFile(wb,namaFile("xlsx"));
 }
 async function unduhPDF(){
@@ -430,6 +439,20 @@ async function unduhPDF(){
   d.text(nb,14,y+32);d.text("Bendahara",14,y+37);
   d.text(ns,110,y+32);d.text("Sekretaris",110,y+37);
   d.text(nk,206,y+32);d.text("Ketua Takmir",206,y+37);
+  d.addPage();
+  d.setFontSize(14);d.text("LAPORAN KAS "+PROFIL.nama.toUpperCase(),14,14);
+  d.setFontSize(10);d.text("Rekapitulasi Per Bulan",14,21);d.text("Tahun "+LAP.tahun,14,27);
+  var BLN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"],mm=[];
+  for(var q=0;q<12;q++)mm.push({m:0,k:0});
+  LAP.rows.forEach(function(x){var b=+x.tanggal.slice(5,7)-1,j=Number(x.jumlah);if(x.jenis=="masuk")mm[b].m+=j;else mm[b].k+=j});
+  var rb=[["Saldo Awal","","",f(k.saldo_awal)]];
+  mm.forEach(function(v,b){rb.push([BLN[b],v.m?f(v.m):"",v.k?f(v.k):"",""])});
+  d.autoTable({startY:32,head:[["","Masuk","Keluar","Saldo"]],body:rb,
+    foot:[["Total",f(k.penerimaan),f(k.pengeluaran),f(k.saldo_akhir)]],
+    headStyles:{fillColor:[15,123,92]},footStyles:{fillColor:[230,240,236],textColor:20,fontStyle:"bold"},
+    styles:{fontSize:10},tableWidth:170,
+    columnStyles:{0:{cellWidth:40},1:{cellWidth:43,halign:"right"},2:{cellWidth:43,halign:"right"},3:{cellWidth:44,halign:"right"}},
+    didParseCell:function(h){if(h.column.index>=1){h.cell.styles.halign="right"}}});
   d.save(namaFile("pdf"));
 }
 sel.onchange=load;init();
