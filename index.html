@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Manajemen Musholla</title>
-<meta name="claude:search" content="Aplikasi manajemen masjid, menu Kas Masjid. Dashboard saldo awal, penerimaan, pengeluaran, saldo akhir per tahun, dengan input transaksi dan lampiran bukti. Mirip aplikasi pembukuan kas sederhana. Berisi data contoh.">
+<meta name="claude:search" content="Aplikasi manajemen masjid, menu Kas Musholla. Dashboard saldo awal, penerimaan, pengeluaran, saldo akhir per tahun, dengan input transaksi dan lampiran bukti. Mirip aplikasi pembukuan kas sederhana. Berisi data contoh.">
 <style>
 :root{--bg:#f4f7f5;--card:#fff;--tx:#1b2a24;--mut:#6b7c74;--pri:#0f7b5c;--in:#0f7b5c;--out:#c0392b;--bd:#dde6e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111a16;--card:#1a2620;--tx:#e8f0ec;--mut:#93a69c;--pri:#2fb990;--in:#2fb990;--out:#ef6f61;--bd:#2c3b33}}
@@ -42,7 +42,7 @@ dialog input,dialog select{width:100%;padding:8px;margin-top:3px;border:1px soli
   <div><h1 id="hn">🕌 Musholla Baitul Izzah</h1><small id="ha"></small><small id="who">Manajemen Musholla</small></div>
   <div><label id="lblyr">Periode <select id="yr"></select></label> <button id="lo" hidden onclick="logout()">Keluar</button></div>
 </header>
-<nav id="nav" hidden><span class="on" data-m="kas" onclick="menu('kas')">Kas Masjid</span><span data-m="pengurus" onclick="menu('pengurus')">Pengurus</span><span data-m="profil" onclick="menu('profil')">Profil</span><span data-m="kategori" onclick="menu('kategori')">Kategori</span><span data-m="pengguna" onclick="menu('pengguna')">Pengguna &amp; Role</span></nav>
+<nav id="nav" hidden><span class="on" data-m="kas" onclick="menu('kas')">Kas Musholla</span><span data-m="pengurus" onclick="menu('pengurus')">Pengurus</span><span data-m="profil" onclick="menu('profil')">Profil</span><span data-m="kategori" onclick="menu('kategori')">Kategori</span><span data-m="pengguna" onclick="menu('pengguna')">Pengguna &amp; Role</span></nav>
 <section id="login" class="card"><h2>Masuk</h2><br><label>Email<input id="l_e" type="email"></label><label>Kata sandi<input id="l_p" type="password"></label><p id="err"></p><button onclick="login()">Masuk</button></section>
 <main id="app" hidden>
 <div id="m_kas">
@@ -207,7 +207,7 @@ async function delP(id,nama){
   loadP();
 }
 var ME=null,UDATA=[],RDATA=[],UID=null,RID=null;
-var MENUS=[["kas","Kas Masjid"],["pengurus","Pengurus"],["profil","Profil"],["kategori","Kategori"],["pengguna","Pengguna & Role"],["kas_ubah","Ubah & Hapus Transaksi"],["kas_input","Input Uang Masuk dan Uang Keluar"]];
+var MENUS=[["kas","Kas Musholla"],["pengurus","Pengurus"],["profil","Profil"],["kategori","Kategori"],["pengguna","Pengguna & Role"],["kas_ubah","Ubah & Hapus Transaksi"],["kas_input","Input Uang Masuk dan Uang Keluar"]];
 function namaMenu(c){var m=MENUS.filter(function(x){return x[0]==c})[0];return m?m[1]:c}
 function sel1(el,list,val){el.innerHTML="";list.forEach(function(r){var o=document.createElement("option");o.value=r.id;o.textContent=r.nama;el.appendChild(o)});el.value=val}
 async function loadU(){
@@ -451,7 +451,7 @@ async function unduhPDF(){
     columnStyles:{1:{halign:"right"}}});
   var s=Number(k.saldo_awal),rows=urut().map(function(x){var m=x.jenis=="masuk",j=Number(x.jumlah);s+=m?j:-j;
     return [x.tanggal,m?"Masuk":"Keluar",x.kategori||"",x.keterangan||"",m?f(j):"",m?"":f(j),f(s)]});
-  d.autoTable({startY:d.lastAutoTable.finalY+6,head:[["Tanggal","Jenis","Kategori","Keterangan","Masuk","Keluar","Saldo"]],body:rows,
+  d.autoTable({startY:d.lastAutoTable.finalY+6,head:[["Tanggal","Jenis","Kategori","Keterangan","Masuk","Keluar","Saldo"]],body:rows,showFoot:"lastPage",
     foot:[["","","","TOTAL",f(k.penerimaan),f(k.pengeluaran),f(k.saldo_akhir)]],
     headStyles:{fillColor:[15,123,92]},footStyles:{fillColor:[230,240,236],textColor:20},styles:{fontSize:9},
     columnStyles:{0:{cellWidth:24},1:{cellWidth:18},4:{cellWidth:34},5:{cellWidth:34},6:{cellWidth:34}},
